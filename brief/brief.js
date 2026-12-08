@@ -1,93 +1,141 @@
-"use strict";
-const sheets = [...document.querySelectorAll(".sheet")];
-const notes = JSON.parse(document.querySelector("#speaker-notes").textContent);
-const byId = id => document.getElementById(id);
-const panel = byId("panel");
-const index = byId("index");
-let current = 0;
+const stage = document.querySelector("#stage");
+const panel = document.querySelector("#panel");
+const panelBody = document.querySelector("#panel-body");
+const button = id => document.getElementById(id);
+let active = -1;
+let panelMode = "";
+let still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function slideFromHash() {
-  const value = /^#(\d+)$/.exec(location.hash);
-  return value ? Math.max(0, Math.min(sheets.length - 1, Number(value[1]) - 1)) : 0;
+function slideNumber() {
+  const match = location.hash.match(/^#(\d+)$/);
+  return match ? Math.max(0, Math.min(slides.length-1, Number(match[1])-1)) : 0;
 }
-function render() {
-  current = slideFromHash();
-  if (panel.open) panel.close();
-  sheets.forEach((slide, i) => { slide.hidden = i !== current; });
-  const speaker = sheets[current].dataset.speaker;
-  byId("count").textContent = String(current + 1).padStart(2, "0") + " / " + sheets.length;
-  byId("presenter").textContent = "Presented by " + speaker;
-  byId("prev").disabled = current === 0;
-  byId("next").disabled = current === sheets.length - 1;
-  document.title = sheets[current].querySelector("h1").textContent + " · Building STAR";
+function number(n) { return String(n).padStart(2,"0"); }
+
+function show(index) {
+  if(index<0 || index>=slides.length || index===active)return;
+  const slide=slides[index],article=document.createElement("article");
+  active=index;
+  article.className="current sheet "+slide.layout;
+  article.dataset.scene=slide.scene;
+  article.setAttribute("aria-labelledby","title-"+index);
+  article.innerHTML=`<header><div class="mast"><span>${slide.section}</span><span>${number(index+1)} / ${number(slides.length)}</span></div>
+    <h1 id="title-${index}" class="page-title">${slide.title}</h1></header>
+    <p class="lead">${slide.lead}</p><section class="scene" aria-label="${slide.title}"></section>
+    <div class="page-foot"><p class="caption"><b>${slide.evidence}</b> · <a href="${slide.source[1]}" target="_blank" rel="noopener">${slide.citation}</a></p></div>`;
+  stage.replaceChildren(article);
+  displayView(0);
+  button("prev").disabled=index===0;
+  button("next").disabled=index===slides.length-1;
+  button("counter").textContent=number(index+1)+" / "+number(slides.length);
+  button("speaker").textContent=slide.speaker;
+  document.title=slide.title+" — Building STAR";
 }
-function go(i) {
-  if (i < 0 || i >= sheets.length || i === current) return;
-  location.hash = String(i + 1);
-  render();
+let viewIndex = 0;
+function syncReplay(){
+  const article=stage.querySelector("article");
+  article.querySelector(".replay")?.remove();
+  const scene=article.querySelector(".scene");
+  if(still || !scene.getAnimations({subtree:true}).length)return;
+  const replay=document.createElement("button");
+  replay.className="replay";replay.textContent="Replay figure";
+  replay.onclick=()=>displayView(viewIndex,true);
+  article.querySelector(".page-foot").append(replay);
 }
-function openPanel(kind) {
-  const body = byId("body-copy");
-  body.replaceChildren();
-  index.hidden = kind !== "contents";
-  if (kind === "contents") {
-    byId("panel-title").textContent = "Slides";
-    [...index.querySelectorAll("a")].forEach((a,i) => {
-      if (i === current) a.setAttribute("aria-current","page");
-      else a.removeAttribute("aria-current");
-    });
-  } else if (kind === "notes") {
-    byId("panel-title").textContent = "Speaker notes · " + sheets[current].dataset.speaker;
-    const p = document.createElement("p");
-    p.textContent = notes[current];
-    body.append(p);
+function displayView(index,keepFocus=false){
+  viewIndex=index;
+  const scene=stage.querySelector(".scene");
+  const views=scenes[slides[active].scene];
+  const selector=views.length>1?'<div class="view-tabs" role="group" aria-label="Figure views">'+views.map(([name],i)=>`<button data-view="${i}" aria-pressed="${i===index}">${name}</button>`).join("")+"</div>":"";
+  scene.innerHTML=selector+'<div class="view-content">'+views[index][1]()+'</div>';
+  scene.onclick=e=>{
+    const view=e.target.closest("[data-view]");
+    if(view){displayView(Number(view.dataset.view),true);return;}
+    const choice=e.target.closest("[data-value]");
+    if(choice){
+      const instrument=choice.closest("[data-instrument]");
+      for(const b of instrument.querySelectorAll("[data-value]"))b.setAttribute("aria-pressed",String(b===choice));
+      instrument.querySelector(".instrument-result").innerHTML=instrumentResult(instrument.dataset.instrument,Number(choice.dataset.value));
+      return;
+    }
+    const action=e.target.closest("[data-sign]");
+    if(action){
+      const walk=action.closest(".sign-walk");
+      const next=action.dataset.sign==="reset"?0:Math.min(3,Number(walk.dataset.stage)+1);
+      walk.outerHTML=signWalk(next);scene.querySelector(next===3?'[data-sign="reset"]':'[data-sign="next"]').focus();
+    }
+  };
+  syncReplay();
+  if(keepFocus)scene.querySelector('[data-view][aria-pressed="true"]')?.focus({preventScroll:true});
+}
+function go(index) {
+  if(index>=0 && index<slides.length && index!==active){location.hash=String(index+1);show(index);}
+}
+function overlay(mode) {
+  if(panel.open && mode===panelMode){panel.close();return;}
+  panelMode=mode;
+  const s=slides[active];
+  if(mode==="index") {
+    button("panel-title").textContent="Slide index";
+    panelBody.innerHTML="<ol>"+slides.map((s,i)=>`<li><button data-jump="${i}">${number(i+1)} &nbsp;${s.title} <small>· ${s.speaker}</small></button></li>`).join("")+"</ol>";
+    panelBody.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{panel.close();go(Number(b.dataset.jump));});
+  } else if(mode==="reader"){
+    button("panel-title").textContent=sourceSlides[active].title;
+    panelBody.innerHTML=sourceSlides[active].text;
+    if(sourceSlides[active].image){
+      const img=document.createElement("img");
+      img.src="assets/"+sourceSlides[active].image;
+      img.alt=s.figureAlt||sourceSlides[active].title;
+      panelBody.append(img);
+    }
   } else {
-    byId("panel-title").textContent = sheets[current].querySelector("h1").textContent;
-    body.append(...[...sheets[current].querySelector(".transcript").children].map(node => node.cloneNode(true)));
+    button("panel-title").textContent=s.speaker+" · speaker notes";
+    panelBody.innerHTML=`<p>${s.notes}</p><div class="sources"><a href="${s.source[1]}" target="_blank" rel="noopener">${s.source[0]} ↗</a><a href="https://arxiv.org/html/2606.25011v1" target="_blank" rel="noopener">Primary paper ↗</a></div>`;
   }
-  panel.showModal();
-  panel.scrollTop = 0;
+  if(!panel.open)panel.showModal();
+}
+function setMotion() {
+  document.body.classList.toggle("still",still);
+  button("motion").textContent=still?"Enable motion":"Pause motion";
+  button("motion").setAttribute("aria-pressed",String(still));
 }
 async function fullscreen() {
-  if (document.fullscreenElement) await document.exitFullscreen();
-  else await document.documentElement.requestFullscreen();
+  try {
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { /* The deck remains usable in browsers that restrict fullscreen. */ }
 }
-byId("prev").onclick = () => go(current - 1);
-byId("next").onclick = () => go(current + 1);
-byId("close").onclick = () => panel.close();
-index.onclick = e => { if (e.target.closest("a")) panel.close(); };
-panel.addEventListener("click", e => {
-  const bounds = panel.getBoundingClientRect();
-  if (e.target === panel && (e.clientX < bounds.left || e.clientX > bounds.right || e.clientY < bounds.top || e.clientY > bounds.bottom)) panel.close();
-});
-for (const kind of ["notes","contents","reader"]) byId(kind).onclick = () => openPanel(kind);
-byId("full").hidden = !document.fullscreenEnabled;
-byId("full").onclick = fullscreen;
-document.addEventListener("fullscreenchange", () => byId("full").setAttribute("aria-label", document.fullscreenElement ? "Exit fullscreen" : "Enter fullscreen"));
-document.addEventListener("keydown", e => {
-  if (panel.open || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === " " && e.target.closest("button,a")) return;
-  switch (e.key.toLowerCase()) {
-    case "arrowright":case "pagedown":case " ":go(current + 1);break;
-    case "arrowleft":case "pageup":go(current - 1);break;
+button("next").onclick=()=>go(active+1);
+button("prev").onclick=()=>go(active-1);
+button("index").onclick=()=>overlay("index");
+button("reader").onclick=()=>overlay("reader");
+button("notes").onclick=()=>overlay("notes");
+button("motion").onclick=()=>{still=!still;setMotion();syncReplay();};
+button("close").onclick=()=>panel.close();
+button("full").onclick=fullscreen;
+window.addEventListener("hashchange",()=>show(slideNumber()));
+window.addEventListener("keydown",e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||panel.open)return;
+  if(e.key===" " && document.activeElement?.tagName==="BUTTON")return;
+  switch(e.key.toLowerCase()){
+    case "arrowright":case "pagedown":case " ":go(active+1);break;
+    case "arrowleft":case "pageup":go(active-1);break;
     case "home":go(0);break;
-    case "end":go(sheets.length - 1);break;
-    case "n":openPanel("notes");break;
-    case "i":openPanel("contents");break;
-    case "f":if (document.fullscreenEnabled) fullscreen();break;
+    case "end":go(slides.length-1);break;
+    case "i":case "n":overlay(e.key.toLowerCase()==="i"?"index":"notes");break;
+    case "t":overlay("reader");break;
+    case "m":button("motion").click();break;
+    case "f":fullscreen();break;
     default:return;
   }
   e.preventDefault();
 });
-let start;
-const stage = byId("stage");
-stage.addEventListener("touchstart", e => { start = e.touches.length === 1 ? [e.touches[0].clientX,e.touches[0].clientY] : null; }, {passive:true});
-stage.addEventListener("touchcancel", () => { start = null; });
-stage.addEventListener("touchend", e => {
-  if (!start || visualViewport?.scale > 1) return;
-  const dx = e.changedTouches[0].clientX - start[0], dy = e.changedTouches[0].clientY - start[1];
-  start = null;
-  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
-}, {passive:true});
-window.addEventListener("hashchange", () => { if (slideFromHash() !== current) render(); });
-render();
+let touchStart=null;
+stage.addEventListener("touchstart",e=>{touchStart=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
+stage.addEventListener("touchend",e=>{
+  if(!touchStart || !e.changedTouches.length)return;
+  const dx=e.changedTouches[0].clientX-touchStart[0],dy=e.changedTouches[0].clientY-touchStart[1];
+  if(Math.abs(dx)>65 && Math.abs(dx)>1.7*Math.abs(dy))go(active+(dx<0?1:-1));
+  touchStart=null;
+},{passive:true});
+setMotion();show(slideNumber());
