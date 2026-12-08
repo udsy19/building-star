@@ -49,8 +49,8 @@ const slides = [
   entry("conclusions","data","Does the bicycle chain improve STAR?",
     "For this workload the largest gain is in memory footprint. Preparation yields more states per cycle, while one serial rotation takes <mark>26.4 vs 24.0 ms</mark>.",
     "Analytical, simulated and modeled results","Team resource and memory comparison",project+"README.md"),
-  entry("verdict","verdict","Where the code choice pays off",
-    "The 64-logical register needs <mark>11.5× fewer atoms</mark> with the bicycle chain. State quality is similar at the tested angle. The slower cycle offsets the serial gate’s cycle savings.",
-    "Conclusion · questions","Team hardware, memory and STAR results",project+"README.md")
+  entry("closing","closing","Thank you",
+    "Questions?",
+    "References","Project repository",project+"README.md")
 ].map((s,i)=>({...s,speaker:sourceSlides[i].speaker,notes:sourceSlides[i].notes,
  section:i===0?"EE6887 · Columbia University · December 2026":i<3?"Goal and motivation":i<5?"Hardware and resources":i<7?"Memory performance":i<14?"Building STAR":"Results and conclusion"}));

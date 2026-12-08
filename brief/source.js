@@ -449,10 +449,10 @@ const sourceSlides = [
     "image": null
   },
   {
-    "title": "The code changes the cost, not the quality",
+    "title": "Thank you",
     "speaker": "Harman",
-    "notes": "Harman, about 45 seconds. Our answer: yes, a higher-rate code improves STAR, and the gain is mostly in space, not in state quality or gate time. Then name what is still open, so the audience sees the limits of our claims. Close with thank you and take questions; backup slides follow.",
-    "text": "<p>The bicycle chain runs the same STAR simulation in about 11× fewer atoms.</p><p>Both codes make magic states of the same quality; the error comes from the rotation circuit, not the code.</p><p>The bicycle chain makes states about 2× faster per cycle, but its slower cycle makes gate time similar.</p><p>So yes: a higher-rate code improves STAR, mainly by cutting space.</p><p>STILL OPEN</p><p>Memory at the [[56,8,6]] operating point; our sweep used [[42,6,6]].</p><p>Surface C(3) is 13% above the paper with every decoder, likely the rotation circuit.</p><p>Teleportation is a cost model, not a full circuit simulation.</p><p>Atom transport cost is not modeled.</p><p>Thank you · Questions</p>",
+    "notes": "Thank the audience and invite questions. The paper describes the architecture. The team reports give the assumptions, measurement counts and fits behind our comparison.",
+    "text": "<div class=\"bibliography\"><section><h2>Primary paper</h2><p>Refaat Ismail et al. (2026)</p><p><cite><a href=\"https://arxiv.org/html/2606.25011v1\" target=\"_blank\" rel=\"noopener\">Fast and Parallel High-Rate STAR Architecture for Megaquop Quantum Simulation</a></cite></p><p>arXiv:2606.25011v1</p></section><section><h2>Team results</h2><ul><li><a href=\"https://github.com/elijiang125/QEC_Comparison_STAR/blob/4920c7e1a8aca953cffbf1fb2e2edda727380e88/docs/udaya/RESULTS.md\" target=\"_blank\" rel=\"noopener\">Hardware assumptions and atom counts</a></li><li><a href=\"https://github.com/elijiang125/QEC_Comparison_STAR/blob/4920c7e1a8aca953cffbf1fb2e2edda727380e88/docs/udaya/presentation/memory/README.md\" target=\"_blank\" rel=\"noopener\">Final bicycle memory sweep</a></li><li><a href=\"https://github.com/elijiang125/QEC_Comparison_STAR/blob/4920c7e1a8aca953cffbf1fb2e2edda727380e88/docs/magic_states/figures/decoder_comparison.md\" target=\"_blank\" rel=\"noopener\">Magic-state fidelity and decoder fits</a></li><li><a href=\"https://github.com/elijiang125/QEC_Comparison_STAR/blob/4920c7e1a8aca953cffbf1fb2e2edda727380e88/docs/magic_states/figures/rus_summary.md\" target=\"_blank\" rel=\"noopener\">Rotation errors and retry costs</a></li></ul></section></div>",
     "tables": [],
     "image": null
   }

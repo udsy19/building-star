@@ -57,7 +57,11 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,t
 .cover{display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:1.05fr 1fr;column-gap:2.4cqw;align-items:center}
 .cover header{grid-column:1/-1;align-self:start}.cover .page-title{font:400 clamp(42px,7.7cqw,137px)/1.1 var(--mono);color:var(--blue);letter-spacing:-.065em;text-transform:uppercase}
 .cover .lead{font:500 clamp(29px,3.9cqw,72px)/1.13 var(--serif)}.cover .scene{align-self:stretch}.cover .illustration{height:100%}.cover .page-foot{grid-column:1/-1}
-.verdict .metric{background:transparent}.verdict .metric:nth-child(2){border-color:var(--red)}
+.closing .bibliography ul{margin:0;padding:0;list-style:none}
+.closing .bibliography li + li,.closing .bibliography p + p{margin-top:.45em}
+.closing .bibliography p,.closing .bibliography li{font:400 clamp(18px,min(2.2cqw,3.8cqh),38px)/1.25 var(--serif)}
+.closing .bibliography h2{margin-bottom:.5em}
+.closing .bibliography a{color:var(--blue);text-underline-offset:.15em}
 .bibliography{gap:4cqw}.bibliography h2{font-size:clamp(20px,2.1cqw,36px);margin:1.4cqh 0 .5cqh}.bibliography a{display:block;font-size:clamp(17px,1.7cqw,29px);line-height:1.15;color:#2034a4;text-decoration-thickness:1px;text-underline-offset:3px;margin:.6cqh 0}.references .page-foot{display:none}
 .controls{display:flex;align-items:center;gap:6px;padding:7px 4.9vw 8px;border-top:1px solid var(--rule);min-height:43px;font-size:clamp(10px,.92vw,15px);color:#42495e;background:#f6f5f0}
 .presenter{margin-right:auto;color:var(--ink)}.presenter b{color:var(--blue);font-weight:400}.controls button{padding:4px 6px}.controls button:hover,button.replay:hover{color:var(--blue);background:#e4e8fe}.controls #prev,.controls #next{font-size:19px}.controls #counter{font-variant-numeric:tabular-nums}
@@ -172,7 +176,8 @@ body:not(.still) [data-scene=estimator] .diagram .plate,body:not(.still) [data-s
 body:not(.still) [data-scene=estimator] .diagram .plate:nth-last-of-type(-n+2),body:not(.still) [data-scene=ladder] .diagram rect:last-of-type{animation-delay:1.25s}
 body:not(.still) :is([data-scene=conclusions],[data-scene=fits]) tbody tr{animation:read-row .65s calc(var(--i)*.22s) backwards}
 @keyframes read-row{from{background:#fff0a4}to{background:transparent}}
-body:not(.still) [data-scene=verdict] .metric::before{content:"";display:block;width:100%;height:2px;background:var(--blue);transform-origin:left;animation:budget-width .9s var(--ease)}
+body:not(.still) .closing .bibliography section{animation:label-in .7s var(--ease) both}
+body:not(.still) .closing .bibliography section + section{animation-delay:.15s}
 body:not(.still) [data-scene=syndrome] .reading mark{background-size:100% 100%;background-repeat:no-repeat;animation:mark-result 1.1s var(--ease)}
 @keyframes mark-result{from{background-size:0% 100%}}
 .round-clock{display:block;margin:.3em 0}
